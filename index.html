@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نقطة بيع المعمل</title>
+<meta name="description" content="فاتورة تحاليل ومرضى ومخزون — بتشتغل من غير نت">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المعمل">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <h1 id="appTitle">المعمل</h1>
+  <span class="net" id="netBadge" hidden>مفيش نت</span>
+</header>
+
+<main id="main">
+
+  <!-- ============ لوحة التحكم ============ -->
+  <section class="view" id="view-dashboard">
+    <div class="hero">
+      <span class="hero-label">إجمالي النهاردة</span>
+      <b class="hero-total" id="dTodayTotal">0.00</b>
+      <div class="hero-row">
+        <div><span>فواتير</span><b id="dTodayCount">0</b></div>
+        <div><span>تحاليل اتباعت</span><b id="dTodayItems">0</b></div>
+        <div><span>متوسط الفاتورة</span><b id="dTodayAvg">0.00</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>آخر ٧ أيام</h2>
+        <span class="pill" id="dWeekTotal">0.00</span>
+      </div>
+      <div class="chart" id="dChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>الأكثر مبيعًا النهاردة</h2>
+      <div id="dTop" class="toplist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>مخزون قرب يخلص</h2>
+        <span class="pill warn" id="dLowCount">0</span>
+      </div>
+      <div id="dLow" class="lowlist"></div>
+    </div>
+  </section>
+
+  <!-- ============ فاتورة جديدة ============ -->
+  <section class="view" id="view-pos" hidden>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>المريض</h2>
+        <span class="pill" id="patientNo">مش محفوظ</span>
+      </div>
+
+      <div class="field">
+        <label for="pName">اسم المريض</label>
+        <input id="pName" type="text" autocomplete="name" placeholder="مثال: أحمد محمد">
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="pPhone">التليفون</label>
+          <input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+        </div>
+        <div class="field">
+          <label for="pAge">السن (اختياري)</label>
+          <input id="pAge" type="number" inputmode="numeric" min="0" max="120" placeholder="—">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>النوع (اختياري)</label>
+        <div class="seg" id="pSex">
+          <button type="button" data-sex="" class="on">غير محدد</button>
+          <button type="button" data-sex="male">ذكر</button>
+          <button type="button" data-sex="female">أنثى</button>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost" id="savePatient" type="button">حفظ بيانات المريض</button>
+    </div>
+
+    <div class="card">
+      <h2>التحاليل</h2>
+      <input id="testSearch" class="search" type="search" placeholder="ابحث عن تحليل بالاسم…" autocomplete="off">
+      <div id="testResults" class="test-results"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>الفاتورة</h2>
+        <span class="pill" id="cartCount">0 تحليل</span>
+      </div>
+      <div id="cartList" class="cart"></div>
+
+      <div class="totals">
+        <div class="tline"><span>المجموع</span><b id="tSubtotal">0.00</b></div>
+        <div class="tline">
+          <label for="discount">خصم</label>
+          <input id="discount" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0">
+        </div>
+        <div class="tline big"><span>المطلوب</span><b id="tTotal">0.00</b></div>
+      </div>
+
+      <button class="btn btn-primary" id="saveInvoice" type="button" disabled>حفظ الفاتورة</button>
+    </div>
+  </section>
+
+  <!-- ============ فواتير النهاردة ============ -->
+  <section class="view" id="view-invoices" hidden>
+    <div class="daytotal">
+      <div>
+        <span>إجمالي النهاردة</span>
+        <b id="dayTotal">0.00</b>
+      </div>
+      <div>
+        <span>عدد الفواتير</span>
+        <b id="dayCount">0</b>
+      </div>
+    </div>
+    <div id="invoiceList" class="inv-list"></div>
+  </section>
+
+  <!-- ============ التحاليل والأسعار والمخزون ============ -->
+  <section class="view" id="view-tests" hidden>
+    <p class="hint">الأسعار اللي جوه التطبيق <b>مبدئية للعرض بس</b> — عدّلها بأسعار معملك من هنا. أي تعديل بيتحفظ لوحده، والمخزون بينقص لوحده مع كل فاتورة.</p>
+    <div id="testEditor" class="editor"></div>
+    <button class="btn btn-ghost" id="addTest" type="button">+ إضافة تحليل جديد</button>
+
+    <div class="card">
+      <h2>آخر حركات المخزون</h2>
+      <div id="moveList" class="movelist"></div>
+    </div>
+  </section>
+
+  <!-- ============ البيانات ============ -->
+  <section class="view" id="view-data" hidden>
+    <div class="card">
+      <h2>نسخة احتياطية</h2>
+      <p class="hint">البيانات كلها متخزنة على الموبايل نفسه، مش على أي سيرفر. اعمل نسخة كل فترة، وكمان قبل ما تمسح بيانات المتصفح.</p>
+      <button class="btn btn-primary" id="exportBtn" type="button">تصدير نسخة (JSON)</button>
+      <button class="btn btn-ghost" id="importBtn" type="button">استيراد نسخة (JSON)</button>
+      <input id="importInput" type="file" accept=".json,application/json" hidden>
+      <div id="stats" class="stats"></div>
+    </div>
+
+    <div class="card">
+      <h2>بيانات المعمل</h2>
+      <div class="field">
+        <label for="labName">اسم المعمل (بيظهر في الفاتورة)</label>
+        <input id="labName" type="text">
+      </div>
+      <div class="field">
+        <label for="currency">العملة</label>
+        <input id="currency" type="text">
+      </div>
+    </div>
+
+    <div class="card danger">
+      <h2>مسح البيانات</h2>
+      <p class="hint">هيتم مسح كل المرضى والفواتير والتحاليل من الموبايل. مفيش رجوع بعد المسح إلا من نسخة احتياطية.</p>
+      <button class="btn btn-danger" id="wipeBtn" type="button">مسح كل البيانات</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button type="button" class="tab on" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V4"/><path d="M16 20v-6"/><path d="M22 20H2"/></svg>اللوحة</button>
+  <button type="button" class="tab" data-view="pos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/></svg>فاتورة</button>
+  <button type="button" class="tab" data-view="invoices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg>الفواتير</button>
+  <button type="button" class="tab" data-view="tests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6l-5 10a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 19L14 9V3"/><path d="M7.2 15h9.6"/></svg>التحاليل</button>
+  <button type="button" class="tab" data-view="data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M4.2 4.2l2.1 2.1"/><path d="M17.7 17.7l2.1 2.1"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M4.2 19.8l2.1-2.1"/><path d="M17.7 6.3l2.1-2.1"/></svg>البيانات</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">فاتورة</h2>
+      <button type="button" class="x" id="sheetClose" aria-label="قفل">✕</button>
+    </div>
+    <div id="sheetBody" class="sheet-body"></div>
+    <div class="sheet-actions" id="sheetActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
